@@ -90,15 +90,34 @@ def head(n, l1, l2, top=330, cls1='sans', cls2='serif g', size=92, dark=False):
 
 
 # ============================================================================================ SCENES
+def pin(pid, x, y, name, sub, kind='on'):
+    col = '#145B43' if kind == 'on' else '#9a9d96'
+    svg = (f'<svg viewBox="0 0 40 52" width="46" height="60"><path d="M20 2C10 2 2 10 2 20c0 14 18 30 18 30s18-16 18-30C38 10 30 2 20 2z" '
+           f'fill="{col}"/><circle cx="20" cy="20" r="7.5" fill="#FAF9F5"/></svg>')
+    return (f'<div class="pin {kind}" id="{pid}" style="left:{x}px;top:{y}px"><i class="ripple"></i><i class="ring"></i>{svg}'
+            f'<div class="ptag"><b>{name}</b><span>{sub}</span></div></div>')
+
+
 S1 = head(1, 'Nearby clinics', 'already went online.', size=96) + '''
-<div class="stack1" id="stack1">
-  <div class="lcard gray" id="s1c1">
-    <div class="lav">YC</div>
-    <div class="lbody"><div class="lname">Your Clinic</div>
-      <div class="lsub"><i class="dot r"></i>Consultation fees unavailable</div>
-      <div class="lsub"><i class="dot r"></i>No website listed</div></div>
-  </div>
-  <div class="lcard hot" id="s1c2">
+<div class="map" id="map">
+  <svg class="roads" viewBox="0 0 960 650" preserveAspectRatio="none">
+    <rect x="620" y="330" width="250" height="90" rx="14" fill="rgba(20,91,67,.12)"/>
+    <path d="M-20 520 C160 470 300 560 520 520 S820 440 980 470" stroke="rgba(110,150,150,.20)" stroke-width="46" fill="none"/>
+    <g fill="none" stroke="#FAF9F5" stroke-linecap="round">
+      <path d="M-20 215 C200 195 320 255 520 235 S820 175 980 205" stroke-width="20"/>
+      <path d="M170 -20 C195 160 140 320 205 670" stroke-width="20"/>
+      <path d="M650 -20 L700 670" stroke-width="16"/>
+      <path d="M-20 400 L980 350" stroke-width="12"/>
+      <path d="M420 -20 L440 670" stroke-width="9"/><path d="M-20 90 L980 62" stroke-width="9"/>
+      <path d="M860 -20 L880 670" stroke-width="9"/><path d="M-20 300 L980 280" stroke-width="7"/>
+    </g>
+  </svg>
+  <div class="maplab mono"><i></i>NEARBY · ONLINE <span class="cnt"><u id="c0">00</u><u id="c1">01</u><u id="c2">02</u><u id="c3">03</u></span></div>
+''' + pin('pinA', 110, 120, 'Medilife Clinic', 'Website · Online') \
+    + pin('pinB', 560, 105, 'Sahyadri Care Clinic', 'Website · Online') \
+    + pin('pinC', 640, 262, 'Lotus Family Clinic', 'Website · Online') \
+    + pin('pinY', 250, 262, 'Your Clinic', 'Consultation fees unavailable<br>No website listed', 'off') + '''
+  <div class="sheet" id="sheet">
     <div class="lav g">SC</div>
     <div class="lbody"><div class="lname">Sahyadri Care Clinic</div>
       <div class="lsub"><i class="dot"></i>Doctor profiles available</div>
@@ -108,81 +127,86 @@ S1 = head(1, 'Nearby clinics', 'already went online.', size=96) + '''
 </div>'''
 
 S2 = head(2, 'Clinical Establishments', 'Bill, 2026.', size=70, top=322) + '''
-<div class="doc" id="doc">
-  <div class="dochead"><span class="mono">MAHARASHTRA</span><span class="mono">POLICY BRIEF · 2026</span></div>
-  <div class="rule" id="dr0"></div>
-  <div class="doctitle">Clinical Establishments Bill</div>
-  <div class="docsub">Proposed rate transparency provisions</div>
-  <div class="rule" id="dr1"></div>
-  <div class="drow" id="drow1"><b class="mono">01</b><span>Private Hospitals</span><em class="ck">''' + CHECK + '''</em></div>
-  <div class="rule thin" id="dr2"></div>
-  <div class="drow" id="drow2"><b class="mono">02</b><span>Clinics &amp; Nursing Homes</span><em class="ck">''' + CHECK + '''</em></div>
-  <div class="rule thin" id="dr3"></div>
-  <div class="drow" id="drow3"><b class="mono">03</b><span>Diagnostic Laboratories</span><em class="ck">''' + CHECK + '''</em></div>
-  <div class="rule" id="dr4"></div>
-  <div class="docfoot"><span class="status mono"><i></i>LEGISLATIVE UPDATE</span><span class="mono dim">PROPOSED PROVISIONS</span></div>
+<div class="mark26" id="mark26">2026</div>
+<div class="led" id="led">
+  <div class="ledtop"><span class="mono">MAHARASHTRA</span><span class="mono">POLICY BRIEF · 2026</span></div>
+  <div class="rule" id="lr0"></div>
+  <div class="ledsub" id="ledsub">Proposed rate transparency provisions</div>
+  <div class="spine" id="spine"></div>
+  <div class="lrow" id="lrow1"><i class="node"><em class="ck">''' + CHECK + '''</em></i><b class="mono">01</b><span>Private Hospitals</span></div>
+  <div class="rule thin" id="lr1"></div>
+  <div class="lrow" id="lrow2"><i class="node"><em class="ck">''' + CHECK + '''</em></i><b class="mono">02</b><span>Clinics &amp; Nursing Homes</span></div>
+  <div class="rule thin" id="lr2"></div>
+  <div class="lrow" id="lrow3"><i class="node"><em class="ck">''' + CHECK + '''</em></i><b class="mono">03</b><span>Diagnostic Laboratories</span></div>
+  <div class="rule" id="lr3"></div>
+  <div class="ledfoot" id="ledfoot"><span class="status mono"><i></i>LEGISLATIVE UPDATE</span><span class="mono dim">PROPOSED PROVISIONS</span></div>
 </div>'''
 
 
-def ratecard(i, lang, r1, r2, fam=''):
-    return (f'<div class="rcard" id="rc{i}"><div class="rhead {fam}">{lang}</div>'
-            f'<div class="rrow"><span class="{fam}">{r1[0]}</span><b class="price">{r1[1]}</b></div>'
-            f'<div class="rrow"><span class="{fam}">{r2[0]}</span><b class="price">{r2[1]}</b></div></div>')
+def tpanel(i, glyph, lang, labels, prices, fam=''):
+    return (f'<div class="tp" id="tp{i}"><i class="glyph dv">{glyph}</i><div class="tlang {fam}">{lang}</div>'
+            f'<div class="tlab {fam}">{labels[0]}</div><b class="price big">{prices[0]}</b><div class="tsep"></div>'
+            f'<div class="tlab {fam}">{labels[1]}</div><b class="price big">{prices[1]}</b></div>')
 
 
 S3 = head(3, 'Displayed clearly in', 'three languages.', size=84, top=322) + '''
-<div class="rstack">''' + ratecard(1, 'मराठी', ('रुग्ण तपासणी शुल्क', '₹500'), ('रक्त तपासणी (CBC)', '₹450'), 'dv') \
-    + ratecard(2, 'हिन्दी', ('परामर्श शुल्क', '₹500'), ('रक्त जाँच (CBC)', '₹450'), 'dv') \
-    + ratecard(3, 'English', ('Consultation Fee', '₹500'), ('Blood Test (CBC)', '₹450')) + '''
+<div class="tri">''' + tpanel(1, 'म', 'मराठी', ('रुग्ण तपासणी शुल्क', 'रक्त तपासणी (CBC)'), ('₹500', '₹450'), 'dv') \
+    + tpanel(2, 'हि', 'हिन्दी', ('परामर्श शुल्क', 'रक्त जाँच (CBC)'), ('₹500', '₹450'), 'dv') \
+    + tpanel(3, 'En', 'English', ('Consultation Fee', 'Blood Test (CBC)'), ('₹500', '₹450')) + '''
 </div><div class="mono foot" id="s3foot">SAMPLE PRICES · FICTIONAL · FOR DEMONSTRATION</div>'''
 
 S4 = head(4, '<span><span class="w">The</span> <span class="serifgold">bigger loss?</span></span>', '', size=96, top=330, cls1='sans w', cls2='hide') + '''
 <div class="search" id="search"><svg viewBox="0 0 24 24" width="34" height="34"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="#B99A68" stroke-width="2.4"/><path d="M15.5 15.5L21 21" stroke="#B99A68" stroke-width="2.4" stroke-linecap="round"/></svg>
   <span class="typed" id="typed">''' + ''.join(f'<s id="ty{k}">{c if c != " " else "&nbsp;"}</s>' for k, c in enumerate('clinic near me')) + '''</span><i class="caret" id="caret"></i></div>
-<div class="cmp">
-  <div class="ccard good" id="cmpA"><div class="ctit"><span class="mono tiny">RESULT 01</span>Sahyadri Care Clinic</div>
-    <div class="crow"><em class="ck">''' + CHECK + '''</em>Clinic information</div>
-    <div class="crow"><em class="ck">''' + CHECK + '''</em>Doctor details</div>
-    <div class="crow"><em class="ck">''' + CHECK + '''</em>Consultation fees</div>
-    <div class="crow"><em class="ck">''' + CHECK + '''</em>Appointment options</div></div>
-  <div class="ccard fade" id="cmpB"><div class="ctit"><span class="mono tiny">RESULT 02</span>Your Clinic</div>
-    <div class="ghost"></div><div class="ghost s"></div><div class="ghost"></div>
-    <div class="cna">Details unavailable</div></div>
+<div class="tbl" id="tbl">
+  <div class="hlcol" id="hlcol"></div>
+  <div class="trow thead" id="th"><span class="mono tiny">COMPARE</span><b class="tha">Sahyadri Care</b><b class="thb">Your Clinic</b></div>
+  <div class="trow" id="tr1"><span>Clinic information</span><em class="ck">''' + CHECK + '''</em><i class="dash">—</i></div>
+  <div class="trow" id="tr2"><span>Doctor details</span><em class="ck">''' + CHECK + '''</em><i class="dash">—</i></div>
+  <div class="trow" id="tr3"><span>Consultation fees</span><em class="ck">''' + CHECK + '''</em><i class="dash">—</i></div>
+  <div class="trow" id="tr4"><span>Appointment options</span><em class="ck">''' + CHECK + '''</em><i class="dash">—</i></div>
+  <div class="tnote" id="tnote">Details unavailable</div>
 </div>'''
 
-
-def dcard(i, t, s):
-    return (f'<div class="dcard" id="dc{i}"><i class="rdot"></i><div class="dt"><span class="mono tiny">{t[0]}</span>{t[1]}</div>'
-            f'<b class="dna">{s}</b></div>')
-
-
 S5 = head(5, 'Missing details?', 'Missed opportunities.', size=84, top=322, cls1='sans w', cls2='serif gold') + '''
-<div class="dstack" id="dstack">''' + dcard(1, ('01', 'Doctor details'), 'Not available') \
-    + dcard(2, ('02', 'Consultation fees'), 'Unclear') + dcard(3, ('03', 'Appointment booking'), 'Not available') + '''</div>
-<div class="gcard" id="gcard"><div class="gtop"><span class="mono tiny">PROFILE · LIVE</span><span class="gstat mono"><i></i>READY TO CONNECT</span></div>
-  <div class="gtitle">Doctor profiles</div>
-  <div class="grow"><em class="ck w">''' + CHECK + '''</em>Clear service information</div>
-  <div class="grow"><em class="ck w">''' + CHECK + '''</em>Easy appointment requests</div></div>'''
+<div class="pg" id="pg">
+  <div class="layer miss" id="lmiss">
+    <div class="pgtop"><span class="mono tiny">CLINIC PROFILE · PUBLIC VIEW</span><span class="chip red mono"><i></i>INCOMPLETE</span></div>
+    <div class="prow" id="pm1"><i class="rdot"></i><div class="dt"><span class="mono tiny">01</span>Doctor details</div><b class="dna">Not available</b></div>
+    <div class="prow" id="pm2"><i class="rdot"></i><div class="dt"><span class="mono tiny">02</span>Consultation fees</div><b class="dna">Unclear</b></div>
+    <div class="prow" id="pm3"><i class="rdot"></i><div class="dt"><span class="mono tiny">03</span>Appointment booking</div><b class="dna">Not available</b></div>
+  </div>
+  <div class="layer ok" id="lok">
+    <div class="pgtop"><span class="mono tiny">CLINIC PROFILE · PUBLIC VIEW</span><span class="chip cream mono"><i></i>READY TO CONNECT</span></div>
+    <div class="prow"><em class="ck w">''' + CHECK + '''</em><div class="dt"><span class="mono tiny">01</span>Doctor profiles</div></div>
+    <div class="prow"><em class="ck w">''' + CHECK + '''</em><div class="dt"><span class="mono tiny">02</span>Clear service information</div></div>
+    <div class="prow"><em class="ck w">''' + CHECK + '''</em><div class="dt"><span class="mono tiny">03</span>Easy appointment requests</div></div>
+  </div>
+  <div class="sl" id="slider"><i></i></div>
+</div>'''
 
 PHONE = '''
-<div class="stage3d" id="stage6"><div class="phone" id="phone">
-  <div class="screen">
-    <div class="island"></div>
-    <div class="sbar"><b>9:41</b><span>5G ▪▪▪</span></div>
-    <div class="shead"><i class="logo">S</i><b>Sahyadri Care Clinic</b></div>
-    <div class="snav"><span class="nv on">Home</span><span class="nv">Services</span><span class="nv">Doctors</span>
-      <div class="lang"><i class="lpill" id="lpill"></i><span id="lg0" class="dv">मराठी</span><span id="lg1" class="dv">हिन्दी</span><span id="lg2">EN</span></div></div>
-    <div class="hero"><span class="mono tiny">DOCTOR-LED CARE</span><div class="serif">Doctor-led care</div><div class="hs">Fees, timings and appointments in one place</div></div>
+<div class="stage3d" id="stage6"><div class="phone" id="phone"><div class="screen">
+  <div class="island"></div>
+  <div class="sbar"><b>9:41</b><span>5G ▪▪▪</span></div>
+  <div class="shead"><i class="logo">S</i><b>Sahyadri Care Clinic</b></div>
+  <div class="snav"><span class="nv on">Home</span><span class="nv">Services</span><span class="nv">Doctors</span>
+    <div class="lang"><i class="lpill" id="lpill"></i><span id="lg0" class="dv">मराठी</span><span id="lg1" class="dv">हिन्दी</span><span id="lg2">EN</span></div></div>
+  <div class="vp"><div class="page" id="page">
+    <div class="hero pi"><span class="mono tiny">DOCTOR-LED CARE</span><div class="serif">Doctor-led care</div><div class="hs">Fees, timings and appointments in one place</div></div>
+    <div class="docp pi"><i class="dav">AD</i><div><b>Dr. Anjali Deshmukh</b><span>General Physician · Sample profile</span></div></div>
     <div class="tiles">
-      <div class="tile" id="tl0"><b class="mono">01</b>Doctor Profiles</div>
-      <div class="tile" id="tl1"><b class="mono">02</b>Consultation Fees</div>
-      <div class="tile" id="tl2"><b class="mono">03</b>Clinic Services</div>
-      <div class="tile" id="tl3"><b class="mono">04</b>Location &amp; Timings</div></div>
-    <div class="rates"><div class="rtop mono tiny">SAMPLE RATES</div>
-      <div class="rr" id="rr0"><span><u id="r0en">OPD Consultation</u><u id="r0mr" class="dv">ओपीडी सल्लामसलत</u><u id="r0hi" class="dv">ओपीडी परामर्श</u></span><b>₹500</b></div>
-      <div class="rr" id="rr1"><span><u id="r1en">CBC Test</u><u id="r1mr" class="dv">सीबीसी चाचणी</u><u id="r1hi" class="dv">सीबीसी जाँच</u></span><b>₹450</b></div></div>
-    <div class="bookbtn" id="bookbtn">Book Appointment ''' + ARROW + '''</div>
-  </div></div></div>
+      <div class="tile pi"><b class="mono">01</b>Doctor Profiles</div>
+      <div class="tile pi"><b class="mono">02</b>Consultation Fees</div>
+      <div class="tile pi"><b class="mono">03</b>Clinic Services</div>
+      <div class="tile pi"><b class="mono">04</b>Location &amp; Timings</div></div>
+    <div class="rates pi"><div class="rtop mono tiny">SAMPLE RATES</div>
+      <div class="rr"><span><u id="r0en">OPD Consultation</u><u id="r0mr" class="dv">ओपीडी सल्लामसलत</u><u id="r0hi" class="dv">ओपीडी परामर्श</u></span><b>₹500</b></div>
+      <div class="rr"><span><u id="r1en">CBC Test</u><u id="r1mr" class="dv">सीबीसी चाचणी</u><u id="r1hi" class="dv">सीबीसी जाँच</u></span><b>₹450</b></div></div>
+    <div class="loc pi"><span class="mono tiny">LOCATION &amp; TIMINGS</span><b>Pune, Maharashtra</b><em>Mon–Sat · 9:00 AM – 7:00 PM</em></div>
+  </div></div>
+  <div class="pfoot"><div class="bookbtn" id="bookbtn">Book Appointment ''' + ARROW + '''</div></div>
+</div></div></div>
 <div class="flab l" id="fl0"><span class="mono">01</span>Trilingual Information<i class="conn"></i></div>
 <div class="flab r" id="fl1"><span class="mono">02</span>Easy Rate Updates<i class="conn"></i></div>
 <div class="flab l" id="fl2"><span class="mono">03</span>Mobile Booking<i class="conn"></i></div>'''
@@ -194,6 +218,7 @@ S7 = '''<div class="rad"></div>
   <div class="head" id="h7" style="position:relative;top:0;font-size:112px"><div class="ln sans w"><span>Build your</span></div><div class="ln serif gold"><span>clinic website.</span></div></div>
   <div class="support" id="support">For clinics, hospitals &amp; diagnostic labs</div>
   <div class="ctabtn" id="ctabtn">Contact me ''' + ARROW + '''</div>
+  <div class="dm" id="dm"><i class="dmav">a</i><span>Message anlytic.in</span><b class="send" id="send"><i class="sring"></i><svg viewBox="0 0 24 24" width="26" height="26"><path d="M4 12l16-8-6 16-3-7z" fill="#11191C"/></svg></b></div>
   <div class="rule2 dkr" id="r7a"></div>
   <div class="brand" id="brand"><span class="wm">anlytic<em>.</em>in</span><span class="mono">+91 7240710723</span></div>
   <div class="mono bottomlab" id="bottomlab">SEND A DM · LINK IN BIO</div>
@@ -241,124 +266,146 @@ def sx(name, t, vol=1.0):
 
 
 def build_timeline():
-    # scene visibility + transitions
+    H = .42   # headline enters after the transition slab has passed
+    # ---- scene visibility + branded wipe transitions
     for n in range(1, 8):
         a, b = SC[n]
-        SETUP(f'#sc{n}', opacity=0 if n > 1 else 1)
-        if n > 1:
-            TW.append(f"tl.fromTo('#sc{n}',{{opacity:0}},{{opacity:1,duration:.45,ease:'power2.inOut',immediateRender:false}},{a - .05:.3f});")
-            TW.append(f"gsap.set('#sc{n} .head,#sc{n} .chrome',{{x:0}});")
-            TW.append(f"tl.fromTo('#sc{n} .chrome',{{x:50}},{{x:0,duration:.5,ease:'power3.out',immediateRender:false}},{a - .05:.3f});")
-        if n < 7:
-            SET(f'#sc{n}', {'opacity': 0}, SC[n + 1][0] + .45)
-        # label + progress
-        rise(f'#lb{n}', a + .12 if n > 1 else .15, .5, 10, 0)
+        SETUP(f'#sc{n}', opacity=1 if n == 1 else 0)
+        rise(f'#lb{n}', a + H if n > 1 else .15, .5, 10, 0)
         FT(f'#pf{n}', {'width': f'{a / DUR * 100:.3f}%'}, {'width': f'{b / DUR * 100:.3f}%'}, a, b - a, 'none')
+    SETUP('#wipe', x=-1160)
+    for n in range(2, 8):
+        a, _ = SC[n]
+        col = '#11191C' if n in DARK_SCENES else '#145B43'
+        edge = '#B99A68' if n in DARK_SCENES else '#ECE8DF'
+        SET('#wipe', {'backgroundColor': col}, a - .34)
+        SET('#wipe i', {'backgroundColor': edge}, a - .34)
+        TW.append(f"tl.fromTo('#wipe',{{x:-1160}},{{x:0,duration:.30,ease:'power2.in',immediateRender:false}},{a - .30:.3f});")
+        SET(f'#sc{n}', {'opacity': 1}, a)
+        SET(f'#sc{n - 1}', {'opacity': 0}, a)
+        TW.append(f"tl.fromTo('#wipe',{{x:0}},{{x:1160,duration:.38,ease:'power2.out',immediateRender:false}},{a:.3f});")
+        sx('whoosh-short', a - .28, .35)
 
-    # ---------------- scene 1
+    # ---------------- scene 1: nearby clinics on a map
     a, b = SC[1]
     FT('#sc1 .bg,#sc1 .grid', {'opacity': 0}, {'opacity': 1}, 0, .7, 'power1.out')
     rise('#h1 .ln:nth-child(1) > span', .7, .5)
     rise('#h1 .ln:nth-child(2) > span', .95, .5)
-    FT('#s1c1', {'x': -520, 'opacity': 0, 'rotation': -2}, {'x': 0, 'opacity': 1, 'rotation': -1}, 1.5, .6, 'power3.out')
-    FT('#s1c2', {'x': 560, 'opacity': 0, 'rotation': 2}, {'x': 0, 'opacity': 1, 'rotation': 1}, 2.5, .6, 'power3.out')
-    FT('#stack1', {'scale': 1}, {'scale': 1.035}, 3.5, b - 3.5, 'sine.inOut')
-    FT('#s1btn', {'scale': 1}, {'scale': .94}, 3.75, .1, 'power2.in')
-    TO('#s1btn', {'scale': 1}, 3.85, .25, 'back.out(3)')
-    sx('whoosh-short', 1.5, .5); sx('whoosh-short', 2.5, .5); sx('click-soft', 3.78, .45)
-    SETUP('#s1c1 .lname', color='#6d716c')
+    FT('#map', {'opacity': 0, 'y': 36, 'scale': .98}, {'opacity': 1, 'y': 0, 'scale': 1}, .55, .8, 'power3.out')
+    SETUP('#c1,#c2,#c3', opacity=0)
+    for pid, t, c in (('pinY', 1.5, None), ('pinA', 2.0, 'c1'), ('pinB', 2.5, 'c2'), ('pinC', 3.0, 'c3')):
+        FT(f'#{pid} > svg', {'scale': 0, 'y': -46, 'opacity': 0}, {'scale': 1, 'y': 0, 'opacity': 1}, t, .55, 'back.out(2.4)')
+        FT(f'#{pid} .ptag', {'opacity': 0, 'x': -14}, {'opacity': 1, 'x': 0}, t + .25, .45, 'power2.out')
+        FT(f'#{pid} .ripple', {'scale': .2, 'opacity': .55}, {'scale': 2.6, 'opacity': 0}, t + .25, 1.0, 'power2.out')
+        sx('pop', t, .45)
+        if c:
+            SET('#c0', {'opacity': 0}, t + .3)
+            for k in range(1, 4):
+                SET(f'#c{k}', {'opacity': 1 if f'c{k}' == c else 0}, t + .3)
+    FT('#pinY .ring', {'scale': 1, 'opacity': .6}, {'scale': 1.9, 'opacity': 0}, 3.4, .9, 'power1.out')
+    FT('#sheet', {'y': 240, 'opacity': 0}, {'y': 0, 'opacity': 1}, 3.55, .6, 'power3.out')
+    sx('whoosh-short', 3.55, .45)
+    FT('#map', {'scale': 1}, {'scale': 1.03}, 3.6, b - 3.6, 'sine.inOut')
+    FT('#s1btn', {'scale': 1}, {'scale': .94}, 4.35, .1, 'power2.in')
+    TO('#s1btn', {'scale': 1}, 4.45, .25, 'back.out(3)')
+    sx('click-soft', 4.38, .45)
 
-    # ---------------- scene 2
+    # ---------------- scene 2: policy ledger
     a, b = SC[2]
-    rise('#h2 .ln:nth-child(1) > span', a + .3, .5)
-    rise('#h2 .ln:nth-child(2) > span', a + .5, .5)
-    FT('#doc', {'opacity': 0, 'scale': .96, 'y': 20}, {'opacity': 1, 'scale': 1, 'y': 0}, a + .75, .6, 'power3.out')
-    for i, r in enumerate(['dr0', 'dr1', 'dr2', 'dr3', 'dr4']):
-        FT(f'#{r}', {'scaleX': 0}, {'scaleX': 1}, a + 1.1 + i * .12, .6, 'power2.out')
-    FT('#doc .doctitle,#doc .docsub,#doc .dochead', {'opacity': 0, 'y': 12}, {'opacity': 1, 'y': 0}, a + 1.0, .5, 'power2.out', .08)
+    rise('#h2 .ln:nth-child(1) > span', a + H, .5)
+    rise('#h2 .ln:nth-child(2) > span', a + H + .2, .5)
+    FT('#mark26', {'opacity': 0, 'y': 40}, {'opacity': 1, 'y': -10}, a + .5, b - a - .5, 'sine.out')
+    FT('#led .ledtop,#ledsub', {'opacity': 0, 'y': 14}, {'opacity': 1, 'y': 0}, a + .85, .5, 'power2.out', .15)
+    FT('#lr0', {'scaleX': 0}, {'scaleX': 1}, a + .95, .7, 'power2.out')
+    FT('#spine', {'scaleY': 0}, {'scaleY': 1}, a + 1.5, 1.5, 'power1.inOut')
     for i in range(3):
-        t = a + 1.9 + i * .25
-        FT(f'#drow{i + 1}', {'opacity': 0, 'x': 26}, {'opacity': 1, 'x': 0}, t, .4, 'power3.out')
-        sx('click-soft', t + .12, .35)
-    FT('#doc .ck', {'scale': 0}, {'scale': 1}, a + 2.05, .35, 'back.out(2.6)', .25)
-    FT('#doc .docfoot', {'opacity': 0, 'y': 10}, {'opacity': 1, 'y': 0}, a + 2.85, .5, 'power2.out')
-    FT('#doc', {'y': 0}, {'y': -12}, a + 2.4, b - a - 2.4, 'sine.inOut')
-    sx('paper', a + .72, .6); sx('paper', a + 1.1, .25)
+        t = a + 1.55 + i * .5
+        FT(f'#lrow{i + 1}', {'opacity': 0, 'x': 40}, {'opacity': 1, 'x': 0}, t, .45, 'power3.out')
+        FT(f'#lr{i + 1}', {'scaleX': 0}, {'scaleX': 1}, t + .1, .55, 'power2.out')
+        FT(f'#lrow{i + 1} .node', {'backgroundColor': '#FAF9F5'}, {'backgroundColor': '#145B43'}, t + .25, .25)
+        FT(f'#lrow{i + 1} .ck', {'scale': 0}, {'scale': 1}, t + .3, .35, 'back.out(3)')
+        sx('click-soft', t + .3, .4)
+    FT('#ledfoot', {'opacity': 0, 'y': 10}, {'opacity': 1, 'y': 0}, a + 3.3, .5, 'power2.out')
+    sx('paper', a + .45, .55)
 
-    # ---------------- scene 3
+    # ---------------- scene 3: trilingual triptych
     a, b = SC[3]
-    rise('#h3 .ln:nth-child(1) > span', a + .3, .5)
-    rise('#h3 .ln:nth-child(2) > span', a + .5, .5)
-    for i, t in enumerate([.75, 1.3, 1.85]):
-        FT(f'#rc{i + 1}', {'opacity': 0, 'x': -90 if i == 0 else 0, 'y': 0 if i == 0 else 48, 'scale': .96},
-           {'opacity': 1, 'x': 0, 'y': 0, 'scale': 1}, a + t, .55, 'power3.out')
-        sx('click', a + t + .22, .4); sx('whoosh-short', a + t, .22)
-        FT(f'#rc{i + 1} .price', {'backgroundPosition': '160% 0'}, {'backgroundPosition': '-60% 0'}, a + 3.1 + i * .3, .9, 'power2.inOut')
-    FT('#s3foot', {'opacity': 0}, {'opacity': 1}, a + 2.4, .6, 'power1.out')
+    rise('#h3 .ln:nth-child(1) > span', a + H, .5)
+    rise('#h3 .ln:nth-child(2) > span', a + H + .2, .5)
+    for i, t in enumerate([.9, 1.4, 1.9]):
+        FT(f'#tp{i + 1}', {'opacity': 0, 'y': 90, 'scale': .96}, {'opacity': 1, 'y': 0, 'scale': 1}, a + t, .6, 'power3.out')
+        FT(f'#tp{i + 1} .glyph', {'opacity': 0, 'scale': .85}, {'opacity': 1, 'scale': 1}, a + t + .2, .7, 'power2.out')
+        FT(f'#tp{i + 1} .price', {'backgroundPosition': '160% 0'}, {'backgroundPosition': '-60% 0'}, a + 3.4 + i * .3, .9, 'power2.inOut')
+        sx('click', a + t + .25, .4); sx('whoosh-short', a + t, .22)
+    FT('#s3foot', {'opacity': 0}, {'opacity': 1}, a + 2.7, .6, 'power1.out')
 
-    # ---------------- scene 4
+    # ---------------- scene 4: comparison table
     a, b = SC[4]
     SETUP('#sc4 .head .w', opacity=1)
-    rise('#h4 .ln:nth-child(1) > span', a + .3, .5)
-    FT('#search', {'x': -700, 'opacity': 0}, {'x': 0, 'opacity': 1}, a + .5, .6, 'power3.out')
-    sx('whoosh-short', a + .5, .3)
+    rise('#h4 .ln:nth-child(1) > span', a + H, .5)
+    FT('#search', {'x': -700, 'opacity': 0}, {'x': 0, 'opacity': 1}, a + .65, .6, 'power3.out')
+    sx('whoosh-short', a + .65, .3)
     SETUP('#sc4 .typed s', opacity=0)
     for k in range(14):
-        t = a + 1.25 + k * .075
+        t = a + 1.3 + k * .075
         SET(f'#ty{k}', {'opacity': 1}, t)
         sx('key', t, .5 if k % 2 else .42)
     TW.append(f"tl.fromTo('#caret',{{opacity:1}},{{opacity:0,duration:.01,repeat:9,repeatDelay:.4,yoyo:true,immediateRender:false}},{a + .9:.3f});")
-    sx('chime', a + 2.45, .35)
-    FT('#cmpA', {'x': -520, 'opacity': 0}, {'x': 0, 'opacity': 1}, a + 2.4, .6, 'power3.out')
-    FT('#cmpB', {'x': 520, 'opacity': 0}, {'x': 0, 'opacity': .55}, a + 2.6, .6, 'power3.out')
-    sx('whoosh-short', a + 2.4, .3)
-    FT('#cmpA', {'boxShadow': '0 0 0 0 rgba(20,91,67,0)'}, {'boxShadow': '0 0 0 3px #1f8a66, 0 28px 60px -18px rgba(31,138,102,.5)'}, a + 3.5, .6, 'power2.out')
-    FT('#cmpA .ck', {'scale': .2}, {'scale': 1}, a + 3.5, .4, 'back.out(3)', .1)
-
-    # ---------------- scene 5
-    a, b = SC[5]
-    rise('#h5 .ln:nth-child(1) > span', a + .3, .5)
-    rise('#h5 .ln:nth-child(2) > span', a + .55, .5)
-    for i, t in enumerate([.85, 1.75, 2.65]):
-        FT(f'#dc{i + 1}', {'x': -620 if i % 2 == 0 else 620, 'opacity': 0, 'filter': 'blur(10px)'},
-           {'x': 0, 'opacity': 1, 'filter': 'blur(0px)'}, a + t, .6, 'power3.out')
-        sx('whoosh-short', a + t, .22)
-        FT(f'#dc{i + 1} .rdot', {'opacity': 0, 'scale': 0}, {'opacity': 1, 'scale': 1}, a + t + .5, .3, 'back.out(3)')
-    sx('impact-bass-1', a + 4.85, .35)
-    TO('#dstack', {'opacity': .22, 'scale': .93, 'y': -30, 'filter': 'blur(2px)'}, a + 4.9, .6, 'power2.inOut')
-    FT('#gcard', {'x': 640, 'opacity': 0, 'filter': 'blur(12px)', 'scale': .97}, {'x': 0, 'opacity': 1, 'filter': 'blur(0px)', 'scale': 1}, a + 4.95, .65, 'power3.out')
-    FT('#gcard .grow,#gcard .gtitle,#gcard .gtop', {'opacity': 0, 'y': 14}, {'opacity': 1, 'y': 0}, a + 5.4, .4, 'power2.out', .12)
-    sx('click', a + 5.55, .5)
-
-    # ---------------- scene 6
-    a, b = SC[6]
-    rise('#h6 .ln:nth-child(1) > span', a + .3, .5)
-    rise('#h6 .ln:nth-child(2) > span', a + .5, .5)
-    FT('#phone', {'y': 760, 'rotateY': -8, 'rotateX': 4, 'opacity': 0}, {'y': 0, 'rotateY': -2, 'rotateX': 1.5, 'opacity': 1}, a + .8, .7, 'power3.out')
-    FT('#stage6', {'scale': 1}, {'scale': 1.045}, a + 1.5, b - a - 1.5, 'sine.inOut')
-    sx('whoosh', a + .8, .5)
-    FT('#phone .shead,#phone .snav,#phone .hero', {'opacity': 0, 'y': 10}, {'opacity': 1, 'y': 0}, a + 1.45, .4, 'power2.out', .1)
+    sx('chime', a + 2.4, .35)
+    FT('#th', {'opacity': 0, 'y': 14}, {'opacity': 1, 'y': 0}, a + 2.35, .45, 'power2.out')
     for i in range(4):
-        FT(f'#tl{i}', {'opacity': 0, 'y': 16}, {'opacity': 1, 'y': 0}, a + 2.0 + i * .28, .4, 'power3.out')
-        sx('tap', a + 2.05 + i * .28, .3)
-    FT('#phone .rates', {'opacity': 0, 'y': 14}, {'opacity': 1, 'y': 0}, a + 3.1, .4, 'power2.out')
-    FT('#rr0', {'opacity': 0, 'x': 14}, {'opacity': 1, 'x': 0}, a + 3.4, .35)
-    FT('#rr1', {'opacity': 0, 'x': 14}, {'opacity': 1, 'x': 0}, a + 3.65, .35)
-    FT('#phone .bookbtn', {'opacity': 0, 'y': 12}, {'opacity': 1, 'y': 0}, a + 4.0, .4)
-    # language selector: Marathi -> Hindi -> English
+        t = a + 2.65 + i * .27
+        FT(f'#tr{i + 1}', {'opacity': 0, 'x': -40}, {'opacity': 1, 'x': 0}, t, .4, 'power3.out')
+        FT(f'#tr{i + 1} .ck', {'scale': 0}, {'scale': 1}, t + .2, .3, 'back.out(3)')
+        sx('tap', t + .15, .3)
+    FT('#hlcol', {'opacity': 0, 'scaleY': .6}, {'opacity': 1, 'scaleY': 1}, a + 3.85, .55, 'power3.out')
+    FT('#tnote', {'opacity': 0, 'y': 10}, {'opacity': .9, 'y': 0}, a + 4.1, .45, 'power2.out')
+
+    # ---------------- scene 5: missing -> ready, before/after slider
+    a, b = SC[5]
+    rise('#h5 .ln:nth-child(1) > span', a + H, .5)
+    rise('#h5 .ln:nth-child(2) > span', a + H + .25, .5)
+    FT('#pg', {'opacity': 0, 'y': 30}, {'opacity': 1, 'y': 0}, a + .8, .6, 'power3.out')
+    for i, t in enumerate([1.25, 2.0, 2.75]):
+        FT(f'#pm{i + 1}', {'x': -560 if i % 2 == 0 else 560, 'opacity': 0, 'filter': 'blur(10px)'}, {'x': 0, 'opacity': 1, 'filter': 'blur(0px)'}, a + t, .6, 'power3.out')
+        FT(f'#pm{i + 1} .rdot', {'scale': 0}, {'scale': 1}, a + t + .5, .3, 'back.out(3)')
+        sx('whoosh-short', a + t, .22)
+    SETUP('#lok', clipPath='inset(0px 880px 0px 0px)')
+    SETUP('#slider', x=0, opacity=0)
+    t0 = a + 4.7
+    TW.append(f"tl.to('#slider',{{opacity:1,duration:.2}},{t0 - .15:.3f});")
+    TW.append(f"tl.to('#lok',{{clipPath:'inset(0px 0px 0px 0px)',duration:1.0,ease:'power2.inOut'}},{t0:.3f});")
+    TW.append(f"tl.to('#slider',{{x:880,duration:1.0,ease:'power2.inOut'}},{t0:.3f});")
+    TW.append(f"tl.to('#slider',{{opacity:0,duration:.25}},{t0 + 1.0:.3f});")
+    sx('impact-bass-1', t0, .3); sx('click', t0 + 1.05, .5)
+    FT('#pg', {'boxShadow': '0 0 0 0 rgba(31,138,102,0)'}, {'boxShadow': '0 0 0 3px #1f8a66, 0 30px 70px -20px rgba(31,138,102,.55)'}, t0 + .9, .6, 'power2.out')
+
+    # ---------------- scene 6: phone + scrolling site
+    a, b = SC[6]
+    rise('#h6 .ln:nth-child(1) > span', a + H, .5)
+    rise('#h6 .ln:nth-child(2) > span', a + H + .2, .5)
+    FT('#phone', {'y': 760, 'rotateY': -8, 'rotateX': 4, 'opacity': 0}, {'y': 0, 'rotateY': -2, 'rotateX': 1.5, 'opacity': 1}, a + .85, .7, 'power3.out')
+    FT('#stage6', {'scale': 1}, {'scale': 1.045}, a + 1.6, b - a - 1.6, 'sine.inOut')
+    sx('whoosh', a + .85, .5)
+    FT('#phone .shead,#phone .snav', {'opacity': 0, 'y': 10}, {'opacity': 1, 'y': 0}, a + 1.55, .4, 'power2.out', .1)
+    FT('#phone .pi', {'opacity': 0, 'y': 16}, {'opacity': 1, 'y': 0}, a + 1.9, .4, 'power3.out', .22)
+    FT('#phone .pfoot', {'opacity': 0, 'y': 12}, {'opacity': 1, 'y': 0}, a + 2.0, .4)
+    for i in range(7):
+        sx('tap', a + 1.95 + i * .22, .25)
+    FT('#page', {'y': 0}, {'y': -128}, a + 3.1, 2.4, 'power1.inOut')
     SETUP('#lpill', x=0)
     SETUP('#r0mr,#r1mr,#r0hi,#r1hi', opacity=0)
     SETUP('#lg0', color='#fff'); SETUP('#lg1,#lg2', color=INK)
-    SET('#r0en,#r1en', {'opacity': 0}, a + 3.0)
-    SET('#r0mr,#r1mr', {'opacity': 1}, a + 3.0)
-    t1, t2 = a + 4.5, a + 5.4
+    SET('#r0en,#r1en', {'opacity': 0}, a + 2.4)
+    SET('#r0mr,#r1mr', {'opacity': 1}, a + 2.4)
+    t1, t2 = a + 4.3, a + 5.2
     TO('#lpill', {'x': 50}, t1, .3, 'power3.out'); TO('#lg0', {'color': INK}, t1, .2); TO('#lg1', {'color': '#fff'}, t1, .2)
     SET('#r0mr,#r1mr', {'opacity': 0}, t1 + .12); SET('#r0hi,#r1hi', {'opacity': 1}, t1 + .12)
     TO('#lpill', {'x': 100, 'width': 36}, t2, .3, 'power3.out'); TO('#lg1', {'color': INK}, t2, .2); TO('#lg2', {'color': '#fff'}, t2, .2)
     SET('#r0hi,#r1hi', {'opacity': 0}, t2 + .12); SET('#r0en,#r1en', {'opacity': 1}, t2 + .12)
     sx('tap', t1, .35); sx('tap', t2, .35)
-    for i, (sel, t, d) in enumerate([('#fl0', 2.4, -1), ('#fl1', 3.4, 1), ('#fl2', 4.6, -1)]):
-        FT(sel, {'opacity': 0, 'x': -90 * (-d) if False else 90 * d}, {'opacity': 1, 'x': 0}, a + t, .55, 'power3.out')
+    for sel, t, d in [('#fl0', 2.4, -1), ('#fl1', 3.4, 1), ('#fl2', 4.6, -1)]:
+        FT(sel, {'opacity': 0, 'x': 90 * d}, {'opacity': 1, 'x': 0}, a + t, .55, 'power3.out')
         FT(f'{sel} .conn', {'scaleX': 0}, {'scaleX': 1}, a + t + .3, .45, 'power2.out')
         sx('whoosh-short', a + t, .2)
     tb = a + 6.55
@@ -366,18 +413,23 @@ def build_timeline():
     TO('#bookbtn', {'scale': 1}, tb + .1, .3, 'back.out(3)')
     sx('click-soft', tb + .05, .5)
 
-    # ---------------- scene 7
+    # ---------------- scene 7: CTA
     a, b = SC[7]
-    rise('#h7 .ln:nth-child(1) > span', a + .5, .6, 40)
-    rise('#h7 .ln:nth-child(2) > span', a + .95, .6, 40)
-    rise('#support', a + 1.6, .5, 18)
+    rise('#h7 .ln:nth-child(1) > span', a + .55, .6, 40)
+    rise('#h7 .ln:nth-child(2) > span', a + 1.0, .6, 40)
+    rise('#support', a + 1.65, .5, 18)
     FT('#ctabtn', {'opacity': 0, 'scale': .92}, {'opacity': 1, 'scale': 1}, a + 2.1, .5, 'back.out(2)')
-    FT('#r7a', {'scaleX': 0}, {'scaleX': 1}, a + 2.6, .8, 'power2.out')
-    rise('#brand', a + 2.8, .5, 14)
-    rise('#bottomlab', a + 3.2, .5, 10)
-    sx('pop', a + 2.15, .5); sx('accent', a + .5, .55)
-    TO('#ctabtn', {'boxShadow': '0 0 0 14px rgba(236,232,223,.10), 0 20px 50px -16px rgba(0,0,0,.6)'}, a + 3.9, .5)
-    TO('#ctabtn', {'boxShadow': '0 0 0 0px rgba(236,232,223,0), 0 20px 50px -16px rgba(0,0,0,.6)'}, a + 4.4, .6)
+    FT('#dm', {'opacity': 0, 'y': 22}, {'opacity': 1, 'y': 0}, a + 2.6, .5, 'power3.out')
+    FT('#r7a', {'scaleX': 0}, {'scaleX': 1}, a + 2.9, .8, 'power2.out')
+    rise('#brand', a + 3.1, .5, 14)
+    rise('#bottomlab', a + 3.4, .5, 10)
+    sx('pop', a + 2.15, .5); sx('accent', a + .55, .55)
+    ts = a + 3.9
+    FT('#send .sring', {'scale': 1, 'opacity': .7}, {'scale': 2.4, 'opacity': 0}, ts, .9, 'power2.out')
+    TW.append(f"tl.fromTo('#send .sring',{{scale:1,opacity:.7}},{{scale:2.4,opacity:0,duration:.9,ease:'power2.out',immediateRender:false}},{ts + 1.2:.3f});")
+    TO('#ctabtn', {'boxShadow': '0 0 0 14px rgba(236,232,223,.10), 0 20px 50px -16px rgba(0,0,0,.6)'}, ts, .5)
+    TO('#ctabtn', {'boxShadow': '0 0 0 0px rgba(236,232,223,0), 0 20px 50px -16px rgba(0,0,0,.6)'}, ts + .6, .6)
+    sx('click-soft', ts, .4)
     FT('#sc7 .rad', {'opacity': .0}, {'opacity': 1}, a, 1.5, 'power1.out')
     TW.append(f"tl.set({{}},{{}},{DUR:.3f});")
 
@@ -424,7 +476,7 @@ body{font-family:'Inter','Noto Sans Devanagari',sans-serif;color:#101410;-webkit
 .head .ln>span{display:inline-block}
 
 /* shared cards */
-.card,.lcard,.rcard,.doc,.ccard,.dcard{box-shadow:0 26px 50px -22px rgba(16,20,16,.30),0 2px 7px rgba(16,20,16,.06)}
+.card,.lcard,.doc,.ccard,.dcard{box-shadow:0 26px 50px -22px rgba(16,20,16,.30),0 2px 7px rgba(16,20,16,.06)}
 .ck{display:flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;background:#145B43;padding:7px;flex:none}
 .ck svg{display:block;width:100%;height:100%}
 .ck.w{background:rgba(255,255,255,.2)}
@@ -432,74 +484,103 @@ body{font-family:'Inter','Noto Sans Devanagari',sans-serif;color:#101410;-webkit
 .rule.thin{height:1px;background:rgba(16,20,16,.22)}
 .dim{opacity:.55}
 .tiny{font-size:15px}
-
-/* scene 1 */
-.stack1{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:50% 62%}
-.lcard{position:absolute;display:flex;align-items:center;gap:26px;background:#FAF9F5;border:1px solid rgba(16,20,16,.09);border-radius:22px;padding:30px 34px}
-.lcard.gray{left:70px;top:700px;width:760px;height:222px;background:#DAD8D1;box-shadow:0 14px 28px -20px rgba(16,20,16,.25)}
-.lcard.gray .lav{background:#B9B8B1;color:#8a8c86}.lcard.gray .lname{color:#7c7f79}.lcard.gray .lsub{color:#8b8e88}
-.lcard.hot{left:210px;top:880px;width:790px;height:326px;flex-wrap:wrap;align-content:center;padding:34px}
+.status{display:inline-flex;align-items:center;gap:10px;background:#145B43;color:#F8F7F2;padding:10px 18px;border-radius:30px;font-size:15px}
+.status i{width:9px;height:9px;border-radius:50%;background:#7fe0b8}
 .lav{width:84px;height:84px;border-radius:50%;background:#E4E1D8;display:flex;align-items:center;justify-content:center;font:800 28px 'Manrope';color:#555;flex:none}
 .lav.g{background:#145B43;color:#fff}
 .lbody{flex:1}
-.lname{font:800 38px 'Manrope';letter-spacing:-.02em;margin-bottom:9px}
-.lsub{font-weight:500;font-size:25px;color:#44483f;margin-top:6px;display:flex;align-items:center;gap:12px}
+.lname{font:800 36px 'Manrope';letter-spacing:-.02em;margin-bottom:8px}
+.lsub{font-weight:500;font-size:25px;color:#44483f;margin-top:5px;display:flex;align-items:center;gap:12px}
 .dot{width:12px;height:12px;border-radius:50%;background:#1f8a66;display:inline-block;flex:none}.dot.r{background:#a34237;opacity:.8}
-.lbtn{width:100%;margin-top:24px;background:#145B43;color:#fff;font:700 28px 'Manrope';border-radius:16px;padding:19px 0;text-align:center}
+.lbtn{background:#145B43;color:#fff;font:700 27px 'Manrope';border-radius:16px;padding:18px 26px;text-align:center;white-space:nowrap}
 
-/* scene 2 */
-.doc{position:absolute;left:100px;top:650px;width:880px;background:#FAF9F5;border:1px solid rgba(16,20,16,.09);border-radius:22px;padding:34px 44px 30px}
-.dochead{display:flex;justify-content:space-between;font-size:16px;color:#145B43;margin-bottom:16px}
-.doctitle{font:800 44px 'Manrope';letter-spacing:-.03em;margin-top:22px}
-.docsub{font:600 34px 'Cormorant Garamond';font-style:italic;color:#145B43;margin:2px 0 22px}
-.drow{display:flex;align-items:center;gap:22px;padding:24px 0;font:700 31px 'Manrope';letter-spacing:-.02em}
-.drow b{font-size:18px;color:#B99A68;width:34px;letter-spacing:.1em}.drow span{flex:1}
-.docfoot{display:flex;justify-content:space-between;align-items:center;margin-top:22px;font-size:15px}
-.status{display:inline-flex;align-items:center;gap:10px;background:#145B43;color:#F8F7F2;padding:10px 18px;border-radius:30px;font-size:15px}
-.status i{width:9px;height:9px;border-radius:50%;background:#7fe0b8}
+/* scene 1: map */
+.map{position:absolute;left:60px;top:600px;width:960px;height:650px;border-radius:28px;background:#E3DFD4;overflow:hidden;border:1px solid rgba(16,20,16,.1);box-shadow:0 36px 70px -30px rgba(16,20,16,.4);transform-origin:50% 50%}
+.roads{position:absolute;inset:0;width:100%;height:100%}
+.maplab{position:absolute;left:28px;top:22px;display:flex;align-items:center;gap:12px;font-size:15px;background:#FAF9F5;padding:10px 18px;border-radius:30px;color:#145B43;box-shadow:0 8px 20px -10px rgba(16,20,16,.3);z-index:5}
+.maplab i{width:9px;height:9px;border-radius:50%;background:#1f8a66}
+.cnt{position:relative;display:inline-block;width:26px;height:20px;color:#101410}.cnt u{position:absolute;left:0;top:0;text-decoration:none}
+.pin{position:absolute;width:46px;height:60px;z-index:3}
+.pin>svg{position:relative;display:block;transform-origin:50% 100%;filter:drop-shadow(0 10px 8px rgba(16,20,16,.25))}
+.pin .ripple{position:absolute;left:3px;top:6px;width:40px;height:40px;border-radius:50%;border:3px solid #1f8a66;opacity:0}
+.pin.off .ripple{border-color:#a34237}
+.pin .ring{position:absolute;left:-24px;top:-18px;width:94px;height:94px;border-radius:50%;border:2px dashed rgba(122,125,118,.7);opacity:0}
+.pin.off .ring{opacity:.6}
+.ptag{position:absolute;left:54px;top:2px;background:#FAF9F5;border-radius:14px;padding:10px 16px;white-space:nowrap;box-shadow:0 12px 24px -12px rgba(16,20,16,.4);border:1px solid rgba(16,20,16,.08)}
+.ptag b{display:block;font:800 22px 'Manrope';letter-spacing:-.02em}
+.ptag span{display:block;font:500 17px 'Inter';color:#145B43;margin-top:2px;line-height:1.3}
+.pin.off .ptag{background:#D6D3CB}.pin.off .ptag b{color:#7a7d76}.pin.off .ptag span{color:#8b8e88}
+.sheet{position:absolute;left:30px;right:30px;bottom:26px;height:176px;background:#FAF9F5;border-radius:24px;padding:24px 28px;display:flex;align-items:center;gap:24px;box-shadow:0 -10px 40px -14px rgba(16,20,16,.35);border:1px solid rgba(16,20,16,.08);z-index:6}
+.sheet .lav{width:76px;height:76px}
+.sheet .lname{font-size:32px}.sheet .lsub{font-size:22px}
 
-/* scene 3 */
-.rstack{position:absolute;left:110px;top:590px;width:860px}
-.rcard{position:relative;background:#FAF9F5;border:1px solid rgba(16,20,16,.09);border-radius:22px;padding:16px 36px 10px;margin-bottom:13px}
-.rhead{font:800 29px 'Manrope';color:#145B43;letter-spacing:-.01em;margin-bottom:6px;padding-bottom:6px;border-bottom:1px solid rgba(16,20,16,.1)}
-.rrow{display:flex;justify-content:space-between;align-items:center;padding:3px 0;font-weight:500;font-size:29px;color:#3b4038}
-.rrow .dv{font-size:29px}
-.price{font:800 29px 'Manrope';color:#101410;padding:4px 16px;border-radius:12px;background:linear-gradient(100deg,#ECE8DF 35%,#f7e9c4 50%,#ECE8DF 65%);background-size:260% 100%;background-position:160% 0}
-.foot{position:absolute;left:0;right:0;top:1236px;text-align:center;font-size:15px;opacity:.6}
+/* scene 2: ledger */
+.mark26{position:absolute;left:0;right:0;top:830px;text-align:center;font:800 470px/1 'Manrope';letter-spacing:-.06em;color:transparent;-webkit-text-stroke:2px rgba(20,91,67,.09)}
+.led{position:absolute;left:90px;top:630px;width:900px}
+.ledtop{display:flex;justify-content:space-between;font-size:16px;color:#145B43;margin-bottom:16px}
+.ledsub{font:600 50px 'Cormorant Garamond';font-style:italic;color:#145B43;margin:22px 0 14px}
+.lrow{position:relative;display:flex;align-items:center;gap:24px;height:118px;padding-left:2px}
+.node{position:relative;z-index:2;width:48px;height:48px;border-radius:50%;background:#FAF9F5;border:2px solid #145B43;display:flex;align-items:center;justify-content:center;flex:none;margin-left:0}
+.node .ck{width:28px;height:28px;padding:5px;background:transparent}
+.lrow b{font-size:18px;color:#B99A68;width:34px;letter-spacing:.1em}
+.lrow span{font:800 46px 'Manrope';letter-spacing:-.03em}
+.spine{position:absolute;left:25px;top:158px;width:2px;height:256px;background:#145B43;transform-origin:50% 0;z-index:1}
+.ledfoot{display:flex;justify-content:space-between;align-items:center;margin-top:24px;font-size:15px}
 
-/* scene 4 */
-.search{position:absolute;left:100px;top:560px;width:880px;height:104px;border-radius:52px;background:#20292D;border:1.5px solid rgba(185,154,104,.45);display:flex;align-items:center;padding:0 42px;gap:22px;font:500 40px 'Inter';color:#F8F7F2;box-shadow:0 20px 50px -20px rgba(0,0,0,.7)}
+/* scene 3: triptych */
+.tri{position:absolute;left:80px;top:590px;width:920px;height:600px}
+.tp{position:absolute;bottom:0;width:292px;background:#FAF9F5;border:1px solid rgba(16,20,16,.09);border-radius:24px;padding:26px 26px 24px;overflow:hidden;box-shadow:0 30px 60px -28px rgba(16,20,16,.4),0 2px 7px rgba(16,20,16,.06)}
+#tp1{left:0;height:528px}#tp2{left:314px;height:494px}#tp3{left:628px;height:460px}
+.glyph{position:absolute;right:-8px;bottom:-34px;font:800 190px/1 'Noto Sans Devanagari','Manrope';color:rgba(20,91,67,.07);font-style:normal}
+.tlang{font:800 34px 'Manrope';color:#145B43;letter-spacing:-.01em;margin-bottom:30px;position:relative}
+.tlab{font-weight:500;font-size:25px;color:#4a4f46;line-height:1.25;min-height:62px;position:relative}
+.tlab.dv{font-size:25px}
+.price.big{display:inline-block;font:800 56px 'Manrope';letter-spacing:-.03em;color:#101410;margin:6px 0 18px;padding:4px 14px;border-radius:14px;background:linear-gradient(100deg,#ECE8DF 35%,#f7e9c4 50%,#ECE8DF 65%);background-size:260% 100%;background-position:160% 0;position:relative}
+.tsep{height:1px;background:rgba(16,20,16,.14);margin:10px 0 24px}
+.foot{position:absolute;left:0;right:0;top:1218px;text-align:center;font-size:15px;opacity:.6}
+
+/* scene 4: search + table */
+.search{position:absolute;left:100px;top:540px;width:880px;height:100px;border-radius:50px;background:#20292D;border:1.5px solid rgba(185,154,104,.45);display:flex;align-items:center;padding:0 42px;gap:22px;font:500 40px 'Inter';color:#F8F7F2;box-shadow:0 20px 50px -20px rgba(0,0,0,.7)}
 .typed{display:inline-block}.typed s{text-decoration:none;display:inline-block}
 .caret{width:3px;height:48px;background:#B99A68;margin-left:-14px}
-.cmp{position:absolute;left:60px;top:720px;width:960px;display:flex;gap:24px}
-.ccard{flex:1;height:520px;background:#20292D;border:1px solid rgba(248,247,242,.12);border-radius:24px;padding:32px 30px;color:#F8F7F2}
-.ccard.good{background:#FAF9F5;color:#101410;border-color:rgba(16,20,16,.1)}
-.ctit{font:800 34px 'Manrope';letter-spacing:-.02em;margin-bottom:26px;line-height:1.15}
-.ctit .tiny{display:block;margin-bottom:10px;color:#145B43;font-size:14px}
-.ccard.fade .ctit .tiny{color:#B99A68}
-.crow{display:flex;align-items:center;gap:16px;font:600 28px 'Inter';padding:17px 0;border-top:1px solid rgba(16,20,16,.1)}
-.crow .ck{width:36px;height:36px}
-.ghost{height:30px;border-radius:9px;background:rgba(248,247,242,.1);margin:20px 0}.ghost.s{width:60%}
-.cna{margin-top:36px;font:600 29px 'Inter';color:#B99A68;opacity:.9;text-align:center;padding:16px;border:1.5px dashed rgba(185,154,104,.5);border-radius:16px}
+.tbl{position:absolute;left:80px;top:690px;width:920px;color:#F8F7F2}
+.hlcol{position:absolute;left:400px;top:-12px;width:272px;height:520px;border-radius:24px;background:rgba(31,138,102,.13);border:2px solid #1f8a66;box-shadow:0 0 50px -8px rgba(31,138,102,.55);transform-origin:50% 100%}
+.trow{position:relative;display:grid;grid-template-columns:400px 272px 248px;align-items:center;height:92px;border-top:1px solid rgba(248,247,242,.12);font:600 30px 'Inter'}
+.trow>em,.trow>i{justify-self:center}
+.trow .ck{width:42px;height:42px;padding:9px}
+.dash{font-style:normal;color:rgba(248,247,242,.28);font:600 40px 'Inter'}
+.thead{height:84px;border-top:0;font:800 30px 'Manrope';letter-spacing:-.02em}
+.thead .tiny{color:#B99A68;font-size:14px}.thead b{justify-self:center;font-weight:800}
+.thead .thb{color:rgba(248,247,242,.45)}
+.tnote{margin:28px 0 0 672px;width:248px;text-align:center;font:600 24px 'Inter';color:#B99A68;padding:14px 0;border:1.5px dashed rgba(185,154,104,.5);border-radius:16px}
 
-/* scene 5 */
-.dstack{position:absolute;left:100px;top:620px;width:880px;transform-origin:50% 40%}
-.dcard{position:relative;display:flex;align-items:center;gap:24px;height:136px;background:#20292D;border:1px solid rgba(248,247,242,.1);border-radius:22px;padding:0 36px;margin-bottom:22px;color:#F8F7F2;box-shadow:0 20px 40px -20px rgba(0,0,0,.7)}
-.rdot{width:16px;height:16px;border-radius:50%;background:#A34237;box-shadow:0 0 0 7px rgba(163,66,55,.2);flex:none}
-.dt{flex:1;font:800 36px 'Manrope';letter-spacing:-.02em}.dt .tiny{display:block;color:#B99A68;margin-bottom:6px;font-size:14px}
+/* scene 5: missing -> ready */
+.pg{position:absolute;left:100px;top:620px;width:880px;height:580px;border-radius:28px;overflow:hidden;background:#20292D;border:1px solid rgba(248,247,242,.1);box-shadow:0 40px 80px -30px rgba(0,0,0,.8)}
+.layer{position:absolute;inset:0;padding:32px 40px}
+.layer.miss{background:repeating-linear-gradient(135deg,rgba(163,66,55,.05) 0 14px,rgba(0,0,0,0) 14px 28px),#20292D;color:#F8F7F2}
+.layer.ok{background:#145B43;color:#F8F7F2;z-index:2}
+.pgtop{display:flex;justify-content:space-between;align-items:center;margin-bottom:26px;color:#B99A68}
+.layer.ok .pgtop{color:#cfe5db}
+.chip{display:inline-flex;align-items:center;gap:10px;padding:10px 18px;border-radius:30px;font-size:14px}
+.chip i{width:9px;height:9px;border-radius:50%;background:currentColor}
+.chip.red{background:rgba(163,66,55,.18);color:#e0948a}
+.chip.cream{background:#F8F7F2;color:#145B43}.chip.cream i{background:#1f8a66}
+.prow{position:relative;display:flex;align-items:center;gap:24px;height:128px;border-top:1px solid rgba(248,247,242,.14);margin-top:0}
+.layer.ok .prow{border-color:rgba(255,255,255,.2)}
+.rdot{width:18px;height:18px;border-radius:50%;background:#A34237;box-shadow:0 0 0 8px rgba(163,66,55,.2);flex:none}
+.dt{flex:1;font:800 38px 'Manrope';letter-spacing:-.025em}.dt .tiny{display:block;color:#B99A68;margin-bottom:6px;font-size:14px}
+.layer.ok .dt .tiny{color:#cfe5db}
 .dna{font:600 25px 'Inter';color:#d9988f;background:rgba(163,66,55,.16);padding:10px 20px;border-radius:30px}
-.gcard{position:absolute;left:100px;top:780px;width:880px;height:420px;background:#145B43;border-radius:26px;padding:38px 46px;color:#F8F7F2;box-shadow:0 40px 80px -24px rgba(0,0,0,.8),inset 0 0 0 1px rgba(255,255,255,.12)}
-.gtop{display:flex;justify-content:space-between;align-items:center;font-size:15px;color:#cfe5db}
-.gstat{display:inline-flex;align-items:center;gap:10px;background:#F8F7F2;color:#145B43;padding:11px 20px;border-radius:30px;font-size:15px}
-.gstat i{width:10px;height:10px;border-radius:50%;background:#1f8a66}
-.gtitle{font:800 56px 'Manrope';letter-spacing:-.03em;margin:34px 0 22px}
-.grow{display:flex;align-items:center;gap:20px;font:600 31px 'Inter';padding:17px 0;border-top:1px solid rgba(255,255,255,.18)}
+.layer.ok .ck{width:44px;height:44px;padding:10px}
+.sl{position:absolute;left:0;top:0;width:3px;height:100%;background:#B99A68;z-index:5;box-shadow:0 0 24px 4px rgba(185,154,104,.6)}
+.sl i{position:absolute;left:-19px;top:50%;margin-top:-20px;width:40px;height:40px;border-radius:50%;background:#B99A68;box-shadow:0 8px 20px rgba(0,0,0,.5)}
+.sl i:after{content:'';position:absolute;inset:11px;border-radius:50%;background:#11191C}
 
 /* scene 6 */
 .stage3d{position:absolute;left:0;top:0;width:1080px;height:1920px;perspective:1800px;transform-origin:50% 55%}
 .phone{position:absolute;left:353px;top:530px;width:374px;height:748px;border-radius:58px;background:#0b0d0c;padding:11px;box-shadow:0 0 0 2px #2a2d2b,0 50px 70px -26px rgba(16,20,16,.55),0 18px 30px -12px rgba(16,20,16,.3);transform-style:preserve-3d}
 .screen{position:relative;width:100%;height:100%;border-radius:48px;background:#F3F0E8;overflow:hidden;padding:0 18px}
-.island{position:absolute;left:50%;top:11px;width:92px;height:27px;margin-left:-46px;border-radius:20px;background:#0b0d0c;z-index:3}
+.island{position:absolute;left:50%;top:11px;width:92px;height:27px;margin-left:-46px;border-radius:20px;background:#0b0d0c;z-index:4}
 .sbar{display:flex;justify-content:space-between;padding:15px 12px 0;font:700 14px 'Inter';height:46px;color:#101410}
 .shead{display:flex;align-items:center;gap:10px;margin-top:6px}
 .logo{width:34px;height:34px;border-radius:10px;background:#145B43;color:#fff;font:800 18px 'Manrope';display:flex;align-items:center;justify-content:center;font-style:normal}
@@ -509,39 +590,53 @@ body{font-family:'Inter','Noto Sans Devanagari',sans-serif;color:#101410;-webkit
 .lang{margin-left:auto;display:flex;position:relative;background:#E4E1D8;border-radius:20px;padding:3px;font:600 12px 'Noto Sans Devanagari','Inter'}
 .lang span{position:relative;z-index:1;width:50px;text-align:center;padding:4px 0}.lang span#lg2{width:36px}
 .lpill{position:absolute;left:3px;top:3px;height:calc(100% - 6px);width:50px;border-radius:18px;background:#145B43}
-.hero{margin-top:14px;background:#145B43;color:#F8F7F2;border-radius:18px;padding:16px 18px 16px;height:132px;position:relative;overflow:hidden}
+.vp{height:506px;overflow:hidden;margin:12px -18px 0;padding:0 18px}
+.hero{background:#145B43;color:#F8F7F2;border-radius:18px;padding:16px 18px 16px;height:128px;position:relative;overflow:hidden}
 .hero .tiny{font-size:10px;color:#cfe5db;letter-spacing:.2em}
 .hero .serif{color:#F8F7F2;font-size:38px;line-height:1.05;margin:6px 0 6px;font-weight:600}
 .hs{font:500 13px 'Inter';opacity:.85}
-.tiles{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:11px}
-.tile{background:#FAF9F5;border:1px solid rgba(16,20,16,.08);border-radius:14px;padding:11px 12px;font:700 14px 'Manrope';letter-spacing:-.01em;height:66px;line-height:1.15}
+.docp{margin-top:10px;display:flex;align-items:center;gap:12px;background:#FAF9F5;border:1px solid rgba(16,20,16,.08);border-radius:14px;padding:10px 12px}
+.dav{width:42px;height:42px;border-radius:50%;background:#E4E1D8;color:#145B43;font:800 14px 'Manrope';display:flex;align-items:center;justify-content:center;font-style:normal}
+.docp b{display:block;font:800 15px 'Manrope';letter-spacing:-.01em}.docp span{font:500 11.5px 'Inter';color:#5a5f56}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px}
+.tile{background:#FAF9F5;border:1px solid rgba(16,20,16,.08);border-radius:14px;padding:11px 12px;font:700 14px 'Manrope';letter-spacing:-.01em;height:64px;line-height:1.15}
 .tile b{display:block;color:#B99A68;font-size:11px;margin-bottom:4px}
-.rates{margin-top:11px;background:#FAF9F5;border:1px solid rgba(16,20,16,.08);border-radius:14px;padding:11px 14px 4px}
+.rates{margin-top:10px;background:#FAF9F5;border:1px solid rgba(16,20,16,.08);border-radius:14px;padding:11px 14px 4px}
 .rtop{font-size:10px;color:#145B43;margin-bottom:2px}
 .rr{display:flex;justify-content:space-between;align-items:center;padding:8px 0;font:600 14px 'Inter';border-top:1px solid rgba(16,20,16,.08)}
 .rr span{position:relative;display:inline-block;height:20px;min-width:150px}.rr u{position:absolute;left:0;top:0;text-decoration:none;white-space:nowrap}
 .rr b{font:800 16px 'Manrope'}
-.bookbtn{margin-top:11px;background:#145B43;color:#fff;border-radius:15px;text-align:center;font:700 16px 'Manrope';padding:14px 0}
+.loc{margin-top:10px;background:#E4E1D8;border-radius:14px;padding:12px 14px;height:86px}
+.loc .tiny{font-size:10px;color:#145B43;display:block}.loc b{display:block;font:800 16px 'Manrope';margin:6px 0 3px}.loc em{font:500 12.5px 'Inter';font-style:normal;color:#4a4f46}
+.pfoot{position:absolute;left:0;right:0;bottom:0;height:84px;padding:12px 18px 0;background:linear-gradient(rgba(243,240,232,0),#F3F0E8 28%)}
+.bookbtn{background:#145B43;color:#fff;border-radius:15px;text-align:center;font:700 16px 'Manrope';padding:14px 0;box-shadow:0 10px 20px -10px rgba(20,91,67,.7)}
 .flab{position:absolute;display:flex;align-items:center;gap:14px;background:#FAF9F5;border:1px solid rgba(16,20,16,.09);border-radius:18px;padding:16px 20px;font:700 23px 'Manrope';letter-spacing:-.015em;box-shadow:0 20px 40px -20px rgba(16,20,16,.32);white-space:nowrap}
 .flab .mono{font-size:14px;color:#B99A68;letter-spacing:.1em}
 .flab.l{left:34px}.flab.r{right:34px}
 .flab .conn{position:absolute;top:50%;height:2px;background:#145B43;width:26px}
 .flab.l .conn{left:100%;transform-origin:0 50%}.flab.r .conn{right:100%;transform-origin:100% 50%}
-#fl0{top:640px}#fl1{top:880px}#fl2{top:1110px}
-#fl0{width:296px}#fl1{width:296px}#fl2{width:260px}
-#fl1{left:auto;right:34px}
+#fl0{top:640px;width:296px}#fl1{top:880px;width:296px;left:auto}#fl2{top:1110px;width:260px}
 
 /* scene 7 */
 .rad{position:absolute;inset:0;background:radial-gradient(ellipse 70% 45% at 50% 38%,rgba(185,154,104,.20),rgba(0,0,0,0) 70%)}
-.cta{position:absolute;left:0;right:0;top:405px;text-align:center}
+.cta{position:absolute;left:0;right:0;top:380px;text-align:center}
 .cta .head .ln{line-height:1}
-.support{font:500 34px 'Inter';color:rgba(248,247,242,.82);margin-top:44px}
-.ctabtn{display:inline-block;margin-top:56px;background:#ECE8DF;color:#101410;font:800 46px 'Manrope';letter-spacing:-.02em;padding:34px 82px;border-radius:70px;box-shadow:0 0 0 0 rgba(236,232,223,0),0 20px 50px -16px rgba(0,0,0,.6)}
-.rule2{width:360px;height:1px;background:rgba(185,154,104,.55);margin:64px auto 30px;transform-origin:50% 50%}
+.support{font:500 34px 'Inter';color:rgba(248,247,242,.82);margin-top:40px}
+.ctabtn{display:inline-block;margin-top:46px;background:#ECE8DF;color:#101410;font:800 46px 'Manrope';letter-spacing:-.02em;padding:32px 82px;border-radius:70px;box-shadow:0 0 0 0 rgba(236,232,223,0),0 20px 50px -16px rgba(0,0,0,.6)}
+.dm{display:flex;align-items:center;gap:18px;width:620px;height:86px;margin:34px auto 0;border-radius:44px;background:rgba(32,41,45,.9);border:1px solid rgba(185,154,104,.4);padding:0 14px 0 14px;font:500 28px 'Inter';color:rgba(248,247,242,.6);text-align:left}
+.dm span{flex:1}
+.dmav{width:58px;height:58px;border-radius:50%;background:#145B43;color:#fff;font:800 28px 'Manrope';display:flex;align-items:center;justify-content:center;font-style:normal}
+.send{position:relative;width:58px;height:58px;border-radius:50%;background:#B99A68;display:flex;align-items:center;justify-content:center}
+.sring{position:absolute;inset:0;border-radius:50%;border:3px solid #B99A68;opacity:0}
+.rule2{width:360px;height:1px;background:rgba(185,154,104,.55);margin:44px auto 26px;transform-origin:50% 50%}
 .brand{display:flex;justify-content:center;align-items:center;gap:30px;color:#F8F7F2}
 .wm{font:800 34px 'Manrope';letter-spacing:-.03em}.wm em{color:#B99A68;font-style:normal}
 .brand .mono{font-size:21px;color:#F8F7F2;opacity:.75;letter-spacing:.08em;padding-left:30px;border-left:1px solid rgba(248,247,242,.25)}
-.bottomlab{margin-top:28px;font-size:19px;color:#B99A68}
+.bottomlab{margin-top:26px;font-size:19px;color:#B99A68}
+
+/* transition slab */
+#wipe{position:absolute;left:0;top:0;width:1080px;height:1920px;z-index:60;background:#145B43;pointer-events:none}
+#wipe i{position:absolute;right:0;top:0;width:10px;height:100%;background:#ECE8DF;display:block}
 
 /* subtitles */
 #subs{position:absolute;left:0;right:0;top:1296px;height:160px;pointer-events:none}
@@ -575,6 +670,7 @@ def page():
 <body>
 <div id="root" data-composition-id="main" data-start="0" data-duration="{DUR:.3f}" data-width="1080" data-height="1920">
 {scenes}
+<div id="wipe"><i></i></div>
 {sub_html}
 {SAFE_GUIDE if SAFE else ''}
 </div>
