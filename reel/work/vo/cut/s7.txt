@@ -1,0 +1,2 @@
+file '/workspace/reel/work/vo/cut/s7_0.wav'
+file '/workspace/reel/work/vo/cut/s7_1.wav'
