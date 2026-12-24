@@ -1,0 +1,12 @@
+snapshots/
+renders/
+work/qa/
+cover/snapshots/
+cover/assets
+cover/hyperframes.json
+node_modules/
+.hyperframes/
+deliverables/music_bed.wav
+work/
+index_clean.html
+__pycache__/
